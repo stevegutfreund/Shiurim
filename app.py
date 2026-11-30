@@ -26,8 +26,8 @@ UNITS_FILE = DATA_DIR / "units.json"
 MODERN_FILE = DATA_DIR / "modern.json"
 
 # Requests must address the app by one of these names (blocks DNS rebinding).
-# EXTRA_HOSTS (comma-separated, set by start-all.ps1) adds the Wi-Fi IP and
-# Tailscale names so the phone can reach it too.
+# EXTRA_HOSTS (comma-separated, set by start-all.ps1) adds the Wi-Fi IP so
+# the phone can reach it on the home Wi-Fi too.
 HOSTNAMES = ["127.0.0.1", "localhost"] + [
     h.strip() for h in os.environ.get("EXTRA_HOSTS", "").split(",") if h.strip()
 ]
@@ -60,7 +60,7 @@ def merged_units() -> dict:
 def create_app() -> Flask:
     app = Flask(__name__, template_folder="templates", static_folder="static")
 
-    # Behind the login gateway (dashboard/gateway/gateway.py) the app lives under a path
+    # Behind the dashboard server (dashboard/appshell.py) the app lives under a path
     # prefix such as /bdays; X-Forwarded-Prefix makes url_for() include it.
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=0, x_proto=0, x_host=0, x_port=0, x_prefix=1)
 
